@@ -1,7 +1,9 @@
 import { Container, MultiSelect, Table, useMantineTheme } from '@mantine/core'
 import { useLocalStorage } from '@mantine/hooks'
 import { useMemo } from 'react'
+import { useMyMediaQuery } from '../../hooks/useMyMediaQuery'
 import { useMyInterestsQueryV2 } from '../../hooks/react-query/rating/useMyInterestsQueryV2'
+import { layoutSizes } from '../../utils/consts/layoutSizes'
 import { localStorageKeys } from '../../utils/consts/localStorageKeys'
 import { zIndexes } from '../../utils/zIndexes'
 import FlexCol from '../_common/flex/FlexCol'
@@ -51,6 +53,7 @@ export const MyInterestsPage = () => {
   }, [dataUpdatedAt, statuses])
 
   const theme = useMantineTheme()
+  const { isMobile } = useMyMediaQuery()
 
   return (
     <DefaultLayout>
@@ -81,8 +84,9 @@ export const MyInterestsPage = () => {
                 sx={{
                   '& th': {
                     position: 'sticky',
-                    top: 0,
-                    zIndex: zIndexes.mobileHeader + 1,
+                    // desktop: stick below the fixed navbar
+                    top: isMobile ? 0 : layoutSizes.desktopHeaderHeight,
+                    zIndex: zIndexes.stickyTableHeader,
                     backgroundColor: theme.colors.dark[8],
                   },
                   '.clickable': {

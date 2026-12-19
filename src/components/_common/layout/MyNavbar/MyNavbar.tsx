@@ -1,6 +1,7 @@
 import { Container, Grid, Header, Title, useMantineTheme } from '@mantine/core'
 import { useMyMediaQuery } from '../../../../hooks/useMyMediaQuery'
 import useAuthStore from '../../../../hooks/zustand/useAuthStore'
+import { layoutSizes } from '../../../../utils/consts/layoutSizes'
 import { urls } from '../../../../utils/urls/urls'
 import { zIndexes } from '../../../../utils/zIndexes'
 import FlexVCenter from '../../flex/FlexVCenter'
@@ -20,9 +21,9 @@ const MyNavbar = (props: Props) => {
 
   return (
     <Header
-      height={60}
+      height={layoutSizes.desktopHeaderHeight}
       fixed
-      zIndex={zIndexes.navbarFooter}
+      zIndex={zIndexes.desktopHeader}
       sx={{
         display: 'flex',
         alignItems: 'center',
