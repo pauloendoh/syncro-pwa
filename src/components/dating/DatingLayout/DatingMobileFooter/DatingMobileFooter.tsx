@@ -1,5 +1,6 @@
 import { Center, Footer, useMantineTheme } from '@mantine/core'
 import useAuthStore from '../../../../hooks/zustand/useAuthStore'
+import { layoutSizes } from '../../../../utils/consts/layoutSizes'
 import { zIndexes } from '../../../../utils/zIndexes'
 import MyNextLink from '../../../_common/overrides/MyNextLink'
 import LoggedOutMobileFooterContent from './LoggedOutMobileFooterContent/LoggedOutMobileFooterContent'
@@ -13,7 +14,7 @@ const DatingMobileFooter = () => {
 
   return (
     <Footer
-      height={60}
+      height={layoutSizes.mobileFooterHeight}
       fixed
       sx={{
         display: 'flex',

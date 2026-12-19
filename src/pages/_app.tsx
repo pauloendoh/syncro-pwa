@@ -34,7 +34,9 @@ import useCheckAuthCookieOrLogout from '../hooks/domains/auth/useCheckAuthCookie
 import { useLogUserInfo } from '../hooks/domains/dashboard/useLogUserInfo'
 import { usePreserveScroll } from '../hooks/usePreserveScroll'
 import { useSavePreviousUrlOnSessionStorage } from '../hooks/useSavePreviousUrlOnSessionStorage'
+import { useMyMediaQuery } from '../hooks/useMyMediaQuery'
 import { useScreenSizeStoreV2 } from '../hooks/zustand/useScreenSizeStore'
+import { layoutSizes } from '../utils/consts/layoutSizes'
 import { myTheme } from '../utils/mantine/myTheme'
 import { myEnvs } from '../utils/myEnvs'
 import { useMyQueryClient } from '../utils/myQueryClient'
@@ -93,6 +95,8 @@ function App(props: AppProps) {
       setDiffLvh: true,
     })
 
+  const { isMobile } = useMyMediaQuery()
+
   useEffect(() => {
     setScreenHeight(height)
     setScreenWidth(width)
@@ -138,6 +142,12 @@ function App(props: AppProps) {
             <Notifications
               position="bottom-center"
               zIndex={zIndexes.notification}
+              // mobile: show above the fixed MobileFooter (16px = default spacing)
+              style={
+                isMobile
+                  ? { bottom: layoutSizes.mobileFooterHeight + 16 }
+                  : undefined
+              }
             />
             <RouterTransition />
 
