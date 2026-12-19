@@ -1,6 +1,7 @@
 import { Anchor, Center, Flex } from '@mantine/core'
 import { MdStar } from 'react-icons/md'
 import { useSyncroItemTypeMap } from '../../../hooks/domains/syncro-item/useSyncroItemTypeMap'
+import { UserItemTagDto } from '../../../hooks/react-query/user-item-tag/types/UserItemTagDto'
 import { useUpdateInterestMutationV2 } from '../../../hooks/react-query/interest/useUpdateInterestMutationV2'
 import { useMyColors } from '../../../hooks/useMyColors'
 import { RatingDto } from '../../../types/domain/rating/RatingDto'
@@ -12,10 +13,13 @@ import SyncroItemImage from '../../_common/image/SyncroItemImage/SyncroItemImage
 import SyncroItemLink from '../../_common/SyncroItemLink/SyncroItemLink'
 import Span from '../../_common/text/Span'
 import SyncroItemIcon from '../../HomePage/HomeRatingItem/SyncroItemIcon/SyncroItemIcon'
+import { MyItemTagsCell } from '../ItemTags/MyItemTagsCell'
 
 type Props = {
   rating: RatingDto
   index: number
+  allTags: UserItemTagDto[]
+  onManageTags: () => void
 }
 
 export const MyInterestTableRow = ({ rating, ...props }: Props) => {
@@ -134,6 +138,15 @@ export const MyInterestTableRow = ({ rating, ...props }: Props) => {
         </Center>
       </td>
       <td>{capitalize(statusMap?.simpleLabel ?? '')}</td>
+      {rating.syncroItemId ? (
+        <MyItemTagsCell
+          syncroItemId={rating.syncroItemId}
+          allTags={props.allTags}
+          onManageTags={props.onManageTags}
+        />
+      ) : (
+        <td />
+      )}
     </tr>
   )
 }

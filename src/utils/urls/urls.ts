@@ -269,6 +269,11 @@ export const urls = {
     },
 
     entryInterest: (entryId: string) => `/entry/${entryId}/interest`,
+    userItemTag: {
+      myTags: () => `/me/item-tags`,
+      tagId: (tagId: string) => `/me/item-tags/${tagId}`,
+      itemTags: () => `/me/item-tags-by-item`,
+    },
   },
 
   others: {
