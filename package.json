@@ -9,7 +9,10 @@
     "build:start": "npm run build && npm run start",
     "lint": "next lint",
     "prepare": "husky install",
-    "vapid": "web-push generate-vapid-keys"
+    "vapid": "web-push generate-vapid-keys",
+    "predev": "kill-port 3001",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@emotion/react": "^11.11.1",
@@ -66,12 +69,27 @@
     "zustand": "^5.0.0"
   },
   "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
     "@types/luxon": "^3.4.2",
     "@types/react-beautiful-dnd": "^13.1.4",
     "@types/react-linkify": "^1.0.1",
+    "@vitejs/plugin-react": "^6.3.1",
     "concurrently": "^9.0.1",
     "husky": "^8.0.3",
+    "jsdom": "^31.3.0",
+    "kill-port": "^2.0.1",
+    "msw": "^3.0.12",
     "sass": "^1.80.4",
-    "typed-scss-modules": "^8.0.1"
+    "typed-scss-modules": "^8.0.1",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "@sentry/cli@1.77.1": true,
+    "esbuild@0.24.2": true,
+    "esbuild@0.25.6": true,
+    "esbuild@0.17.19": true
   }
 }

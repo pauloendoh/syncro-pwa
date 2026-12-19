@@ -8,7 +8,7 @@ import { useSettingsQuery } from '../../../../hooks/react-query/user-settings/us
 import useUpdateSettingsMutation from '../../../../hooks/react-query/user-settings/useUpdateSettingsMutation'
 import { useMyRouterQuery } from '../../../../hooks/useMyRouterQuery'
 import useFeedSettingsModal from '../../../../hooks/zustand/modals/useFeedSettingsModal'
-import { syncroItemTypes } from '../../../../types/domain/syncro-item/SyncroItemType/SyncroItemType'
+import { validSyncroItemTypes } from '../../../../types/domain/syncro-item/SyncroItemType/SyncroItemType'
 import { myNotifications } from '../../../../utils/mantine/myNotifications'
 import { queryKeys } from '../../../../utils/queryKeys'
 import FlexCol from '../../flex/FlexCol'
@@ -55,7 +55,7 @@ const FeedSettingsModal = () => {
             <FlexCol gap={8}>
               <Title order={6}>Item types</Title>
               <Grid>
-                {syncroItemTypes.map((itemType) => (
+                {validSyncroItemTypes.map((itemType) => (
                   <Grid.Col span={4} key={itemType}>
                     <Checkbox
                       styles={{
