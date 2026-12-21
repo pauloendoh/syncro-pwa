@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { deleteFromArray } from 'endoh-utils'
 import { produce } from 'immer'
 import { myNotifications } from '../../../utils/mantine/myNotifications'
@@ -6,10 +6,11 @@ import { urls } from '../../../utils/urls/urls'
 import { useAxios } from '../../../utils/useAxios'
 import { ParsedSharedListItemDto } from './types/ParsedSharedListItemDto'
 import { SharedListInterestItemDto } from './types/SharedListInterestItemDto'
+import { useSetQueryDataSafely } from '../useSetQueryDataSafely'
 
 export const useDeleteSharedListItemInterestMutation = () => {
   const axios = useAxios()
-  const qc = useQueryClient()
+  const setQueryDataSafely = useSetQueryDataSafely()
 
   return useMutation(
     (input: { interestId: string }) =>
@@ -19,8 +20,8 @@ export const useDeleteSharedListItemInterestMutation = () => {
         )
         .then((res) => res.data),
     {
-      onSuccess: (deleted, input) => {
-        qc.setQueryData<ParsedSharedListItemDto[]>(
+      onSuccess: async (deleted, input) => {
+        await setQueryDataSafely<ParsedSharedListItemDto[]>(
           [urls.api.sharedList.sharedListItems(deleted.sharedListId)],
           (curr) => {
             return produce(curr, (copy) => {

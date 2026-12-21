@@ -8,9 +8,11 @@ import { myNotifications } from '../../../utils/mantine/myNotifications'
 import { urls } from '../../../utils/urls/urls'
 import { useAxios } from '../../../utils/useAxios'
 import useAuthStore from '../../zustand/useAuthStore'
+import { useSetQueryDataSafely } from '../useSetQueryDataSafely'
 
 const useToggleSaveItemMutation = () => {
   const queryClient = useQueryClient()
+  const setQueryDataSafely = useSetQueryDataSafely()
 
   const axios = useAxios()
 
@@ -22,13 +24,13 @@ const useToggleSaveItemMutation = () => {
         .post<InterestDto | string>(urls.api.toggleSaveItem(payload.itemId))
         .then((res) => res.data),
     {
-      onSuccess: (data, payload) => {
+      onSuccess: async (data, payload) => {
         if (authUser) {
           queryClient.invalidateQueries([urls.api.plannedItems(authUser.id)])
         }
 
         if (typeof data === 'string') {
-          queryClient.setQueryData<InterestDto[]>(
+          await setQueryDataSafely<InterestDto[]>(
             [urls.api.myInterests],
             (curr) =>
               deleteFromArray(curr, (i) => i.syncroItemId === payload.itemId)
@@ -38,7 +40,7 @@ const useToggleSaveItemMutation = () => {
           return
         }
 
-        queryClient.setQueryData<InterestDto[]>(
+        await setQueryDataSafely<InterestDto[]>(
           [urls.api.myInterests],
           (curr) => {
             return upsert(curr, data, (i) => i.id === data.id)

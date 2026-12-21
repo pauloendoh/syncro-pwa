@@ -1,11 +1,12 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { SyncroItemDto } from '../../../types/domain/syncro-item/SyncroItemDto'
 import { myNotifications } from '../../../utils/mantine/myNotifications'
 import { urls } from '../../../utils/urls/urls'
 import { useAxios } from '../../../utils/useAxios'
+import { useSetQueryDataSafely } from '../useSetQueryDataSafely'
 
 const useRefreshItemInfoMutation = () => {
-  const queryClient = useQueryClient()
+  const setQueryDataSafely = useSetQueryDataSafely()
 
   const axios = useAxios()
 
@@ -15,8 +16,8 @@ const useRefreshItemInfoMutation = () => {
         .put<SyncroItemDto>(urls.api.refreshItemInfo(itemId))
         .then((res) => res.data),
     {
-      onSuccess: (updatedItem) => {
-        queryClient.setQueryData<SyncroItemDto>(
+      onSuccess: async (updatedItem) => {
+        await setQueryDataSafely<SyncroItemDto>(
           [urls.api.syncroItemDetails(updatedItem.id)],
           updatedItem
         )

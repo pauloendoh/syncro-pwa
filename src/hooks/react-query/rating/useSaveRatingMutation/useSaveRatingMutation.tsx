@@ -9,11 +9,13 @@ import { useMyRouterQuery } from '../../../useMyRouterQuery'
 import { useRatingDetailsModalStore } from '../../../zustand/modals/useRatingDetailsModalStore'
 import useAuthStore from '../../../zustand/useAuthStore'
 import { moveToProfileOrStay } from './moveToProfileOrStay/moveToProfileOrStay'
+import { useSetQueryDataSafely } from '../../useSetQueryDataSafely'
 
 // PE 2/3
 const useSaveRatingMutation = () => {
   const axios = useAxios()
   const queryClient = useQueryClient()
+  const setQueryDataSafely = useSetQueryDataSafely()
 
   const router = useRouter()
   const { userId: pageUserId } = useMyRouterQuery()
@@ -33,7 +35,7 @@ const useSaveRatingMutation = () => {
         .then((res) => res.data)
     },
     {
-      onSuccess: (savedRating, payload) => {
+      onSuccess: async (savedRating, payload) => {
         queryClient.invalidateQueries([urls.api.plannedItemsV2(authUser?.id!)])
 
         // this has to be done before updating myRatings
@@ -41,7 +43,7 @@ const useSaveRatingMutation = () => {
           urls.api.myRatings,
         ])
 
-        queryClient.setQueryData<RatingDto[]>([urls.api.myRatings], (curr) => {
+        await setQueryDataSafely<RatingDto[]>([urls.api.myRatings], (curr) => {
           return upsert(curr, savedRating, (i) => i.id === savedRating.id)
         })
 
@@ -54,7 +56,7 @@ const useSaveRatingMutation = () => {
         })
 
         // update timeline item
-        queryClient.setQueryData<{ pages: RatingDto[][] }>(
+        await setQueryDataSafely<{ pages: RatingDto[][] }>(
           queryKeys.timelineItems(pageUserId),
           (curr) => {
             if (!curr) return curr

@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { upsert } from 'endoh-utils'
 import { produce } from 'immer'
 import { myNotifications } from '../../../utils/mantine/myNotifications'
@@ -7,10 +7,11 @@ import { useAxios } from '../../../utils/useAxios'
 import { useAuthUser } from '../../domains/auth/useAuthUser'
 import { ParsedSharedListItemDto } from './types/ParsedSharedListItemDto'
 import { SharedListInterestItemDto } from './types/SharedListInterestItemDto'
+import { useSetQueryDataSafely } from '../useSetQueryDataSafely'
 
 export const useSaveSharedListItemInterestMutation = () => {
   const axios = useAxios()
-  const qc = useQueryClient()
+  const setQueryDataSafely = useSetQueryDataSafely()
 
   const authUser = useAuthUser()
 
@@ -27,8 +28,8 @@ export const useSaveSharedListItemInterestMutation = () => {
         )
         .then((res) => res.data),
     {
-      onSuccess: (saved, input) => {
-        qc.setQueryData<ParsedSharedListItemDto[]>(
+      onSuccess: async (saved, input) => {
+        await setQueryDataSafely<ParsedSharedListItemDto[]>(
           [urls.api.sharedList.sharedListItems(input.sharedListId)],
           (curr) => {
             return produce(curr, (copy) => {

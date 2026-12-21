@@ -1,12 +1,13 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { deleteFromArray, upsert } from 'endoh-utils'
 import { FollowDto } from '../../../types/domain/follow/FollowDto'
 import { myNotifications } from '../../../utils/mantine/myNotifications'
 import { urls } from '../../../utils/urls/urls'
 import { useAxios } from '../../../utils/useAxios'
+import { useSetQueryDataSafely } from '../useSetQueryDataSafely'
 
 const useToggleFollowMutation = () => {
-  const queryClient = useQueryClient()
+  const setQueryDataSafely = useSetQueryDataSafely()
 
   const axios = useAxios()
 
@@ -16,10 +17,10 @@ const useToggleFollowMutation = () => {
         .post<FollowDto | 'deleted'>(urls.api.toggleFollow(followingUserId))
         .then((res) => res.data),
     {
-      onSuccess: (data, followingUserId) => {
+      onSuccess: async (data, followingUserId) => {
         if (data === 'deleted') {
           if (followingUserId) {
-            queryClient.setQueryData<FollowDto[]>(
+            await setQueryDataSafely<FollowDto[]>(
               [urls.api.myFollowingUsers],
               (curr) =>
                 deleteFromArray(
@@ -34,7 +35,7 @@ const useToggleFollowMutation = () => {
           return
         }
 
-        queryClient.setQueryData<FollowDto[]>(
+        await setQueryDataSafely<FollowDto[]>(
           [urls.api.myFollowingUsers],
           (curr) => {
             return upsert(curr, data, (i) => i.id === data.id)

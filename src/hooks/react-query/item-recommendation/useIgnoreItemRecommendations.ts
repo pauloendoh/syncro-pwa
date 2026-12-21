@@ -1,13 +1,14 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { SyncroItemType } from '../../../types/domain/syncro-item/SyncroItemType/SyncroItemType'
 import { urls } from '../../../utils/urls/urls'
 import { useAxios } from '../../../utils/useAxios'
 import { UserFeedbackDto } from '../feedback/types/UserFeedbackDto'
 import { ItemRecommendationForMeDto } from './types/ItemRecommendationForMeDto'
+import { useSetQueryDataSafely } from '../useSetQueryDataSafely'
 
 const useIgnoreItemRecommendations = () => {
   const axios = useAxios()
-  const qc = useQueryClient()
+  const setQueryDataSafely = useSetQueryDataSafely()
 
   return useMutation(
     (payload: { itemIds: string[]; itemType: SyncroItemType }) =>
@@ -17,8 +18,8 @@ const useIgnoreItemRecommendations = () => {
         })
         .then((res) => res.data),
     {
-      onSuccess: (_, payload) => {
-        qc.setQueryData<ItemRecommendationForMeDto[]>(
+      onSuccess: async (_, payload) => {
+        await setQueryDataSafely<ItemRecommendationForMeDto[]>(
           [urls.api.itemRecommendationsForMe(payload.itemType)],
           (curr) => {
             return curr?.filter(

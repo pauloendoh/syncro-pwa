@@ -15,6 +15,9 @@ const useUpdateSavedPositionMutationV2 = () => {
   return useMutation(
     async (payload: { ratingId: string; newPosition: number }) => {
       if (authUser) {
+        // optimistic update: cancel in-flight fetches so they don't overwrite it
+        await queryClient.cancelQueries([urls.api.plannedItemsV2(authUser.id)])
+
         queryClient.setQueryData<RatingDto[]>(
           [urls.api.plannedItemsV2(authUser?.id)],
           (curr) => {

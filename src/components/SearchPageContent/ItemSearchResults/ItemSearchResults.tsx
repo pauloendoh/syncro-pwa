@@ -1,10 +1,10 @@
 import { Center, Loader, Text } from '@mantine/core'
-import { useQueryClient } from '@tanstack/react-query'
 import { multiwordSearch, upsertMany } from 'endoh-utils'
 import { useCallback, useMemo, useState } from 'react'
 import { useSyncroItemTypeMap } from '../../../hooks/domains/syncro-item/useSyncroItemTypeMap'
 import useDidNotFindMutation from '../../../hooks/react-query/did-not-find/useDidNotFindMutation'
 import { useSearchByTypeQuery } from '../../../hooks/react-query/search/useSearchByTypeQuery'
+import { useSetQueryDataSafely } from '../../../hooks/react-query/useSetQueryDataSafely'
 import { useMyMediaQuery } from '../../../hooks/useMyMediaQuery'
 import { SyncroItemDto } from '../../../types/domain/syncro-item/SyncroItemDto'
 import { SyncroItemType } from '../../../types/domain/syncro-item/SyncroItemType/SyncroItemType'
@@ -76,7 +76,7 @@ const ItemSearchResults = (props: Props) => {
 
   const [isLoadingSearchMore, setIsLoadingSearchMore] = useState(false)
 
-  const qc = useQueryClient()
+  const setQueryDataSafely = useSetQueryDataSafely()
   const axios = useAxios()
   const handleSearchMore = useCallback(() => {
     setIsLoadingSearchMore(true)
@@ -87,8 +87,8 @@ const ItemSearchResults = (props: Props) => {
           type: props.type,
         })
       )
-      .then((res) => {
-        qc.setQueryData<SyncroItemDto[]>(
+      .then(async (res) => {
+        await setQueryDataSafely<SyncroItemDto[]>(
           [
             urls.api.search({
               q: props.query,

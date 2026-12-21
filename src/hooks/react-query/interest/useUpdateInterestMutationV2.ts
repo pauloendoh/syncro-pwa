@@ -1,11 +1,12 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { RatingDto } from '../../../types/domain/rating/RatingDto'
 import { urls } from '../../../utils/urls/urls'
 import { useAxios } from '../../../utils/useAxios'
+import { useSetQueryDataSafely } from '../useSetQueryDataSafely'
 
 export const useUpdateInterestMutationV2 = () => {
   const axios = useAxios()
-  const qc = useQueryClient()
+  const setQueryDataSafely = useSetQueryDataSafely()
 
   return useMutation(
     (input: {
@@ -20,10 +21,9 @@ export const useUpdateInterestMutationV2 = () => {
         })
         .then((res) => res.data),
     {
-      onSuccess: (saved, input) => {
+      onSuccess: async (saved, input) => {
         const queryKey = [urls.api.myInterestsV2]
-        qc.cancelQueries(queryKey)
-        qc.setQueryData<RatingDto[]>(queryKey, (curr) => {
+        await setQueryDataSafely<RatingDto[]>(queryKey, (curr) => {
           if (!curr) return []
           const copy = [...curr]
           const rating = copy.find((r) => r.id === input.ratingId)

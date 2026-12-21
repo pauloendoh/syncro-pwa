@@ -3,9 +3,11 @@ import { urls } from '../../../utils/urls/urls'
 import { useAxios } from '../../../utils/useAxios'
 import { MessageDto } from './types/MessageDto'
 import { MessageRoomDto } from './types/MessageRoomDto'
+import { useSetQueryDataSafely } from '../useSetQueryDataSafely'
 
 const useReadAllMessagesMutation = () => {
   const queryClient = useQueryClient()
+  const setQueryDataSafely = useSetQueryDataSafely()
 
   const axios = useAxios()
 
@@ -15,8 +17,8 @@ const useReadAllMessagesMutation = () => {
         .post(urls.api.readAllMessages(payload.roomId))
         .then((res) => res.data),
     {
-      onSuccess: (_, payload) => {
-        queryClient.setQueryData<MessageDto[]>(
+      onSuccess: async (_, payload) => {
+        await setQueryDataSafely<MessageDto[]>(
           [urls.api.messagesByRoomId(payload.roomId)],
           (curr) => {
             return (
@@ -28,14 +30,14 @@ const useReadAllMessagesMutation = () => {
           }
         )
 
-        queryClient.setQueryData<MessageRoomDto[]>(
+        await setQueryDataSafely<MessageRoomDto[]>(
           [urls.api.unreadMessagesRooms],
           (curr) => {
             return curr?.filter((room) => room.id !== payload.roomId) || []
           }
         )
 
-        queryClient.setQueryData<MessageRoomDto[]>(
+        await setQueryDataSafely<MessageRoomDto[]>(
           [urls.api.messageRooms],
           (currMessageRooms) => {
             if (!currMessageRooms) {

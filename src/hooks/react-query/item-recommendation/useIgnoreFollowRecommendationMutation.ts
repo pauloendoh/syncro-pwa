@@ -1,12 +1,13 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { deleteFromArray } from 'endoh-utils'
 import { RatingSimilarityByTypeDto } from '../../../types/domain/rating/RatingSimilarityByTypeDto'
 import { urls } from '../../../utils/urls/urls'
 import { useAxios } from '../../../utils/useAxios'
+import { useSetQueryDataSafely } from '../useSetQueryDataSafely'
 
 const useIgnoreFollowRecommendationMutation = () => {
   const axios = useAxios()
-  const qc = useQueryClient()
+  const setQueryDataSafely = useSetQueryDataSafely()
 
   return useMutation(
     (payload: { ignoreUserId: string }) =>
@@ -14,8 +15,8 @@ const useIgnoreFollowRecommendationMutation = () => {
         .post(urls.api.ignoreFollowRecommendation, payload)
         .then((res) => res.data),
     {
-      onSuccess: (_, payload) => {
-        qc.setQueryData<RatingSimilarityByTypeDto[]>(
+      onSuccess: async (_, payload) => {
+        await setQueryDataSafely<RatingSimilarityByTypeDto[]>(
           [urls.api.userRecommendationsForMe],
           (oldData) => {
             return deleteFromArray(

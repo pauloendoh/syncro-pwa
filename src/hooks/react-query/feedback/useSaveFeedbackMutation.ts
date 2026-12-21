@@ -1,12 +1,13 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { myNotifications } from '../../../utils/mantine/myNotifications'
 import { urls } from '../../../utils/urls/urls'
 import { useAxios } from '../../../utils/useAxios'
 import { UserFeedbackDto } from './types/UserFeedbackDto'
+import { useSetQueryDataSafely } from '../useSetQueryDataSafely'
 
 const useSaveFeedbackMutation = () => {
   const axios = useAxios()
-  const qc = useQueryClient()
+  const setQueryDataSafely = useSetQueryDataSafely()
 
   return useMutation(
     (payload: UserFeedbackDto) =>
@@ -14,9 +15,9 @@ const useSaveFeedbackMutation = () => {
         .post<UserFeedbackDto>(urls.api.feedback, payload)
         .then((res) => res.data),
     {
-      onSuccess: (saved) => {
+      onSuccess: async (saved) => {
         myNotifications.success('Feedback saved!')
-        qc.setQueryData<UserFeedbackDto>([urls.api.feedback], saved)
+        await setQueryDataSafely<UserFeedbackDto>([urls.api.feedback], saved)
       },
     }
   )

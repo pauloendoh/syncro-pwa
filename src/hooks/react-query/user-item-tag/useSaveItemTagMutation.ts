@@ -1,7 +1,8 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { urls } from '../../../utils/urls/urls'
 import { useAxios } from '../../../utils/useAxios'
 import { UserItemTagDto } from './types/UserItemTagDto'
+import { useSetQueryDataSafely } from '../useSetQueryDataSafely'
 
 export type SaveItemTagPayload = {
   id?: string
@@ -14,7 +15,7 @@ const sortByName = (tags: UserItemTagDto[]) =>
 
 export const useSaveItemTagMutation = () => {
   const axios = useAxios()
-  const qc = useQueryClient()
+  const setQueryDataSafely = useSetQueryDataSafely()
 
   return useMutation(
     ({ id, ...payload }: SaveItemTagPayload) => {
@@ -28,8 +29,8 @@ export const useSaveItemTagMutation = () => {
         .then((res) => res.data)
     },
     {
-      onSuccess: (saved) => {
-        qc.setQueryData<UserItemTagDto[]>(
+      onSuccess: async (saved) => {
+        await setQueryDataSafely<UserItemTagDto[]>(
           [urls.api.userItemTag.myTags()],
           (curr = []) => {
             const found = curr.find((t) => t.id === saved.id)

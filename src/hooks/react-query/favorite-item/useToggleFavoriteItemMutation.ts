@@ -1,14 +1,15 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { deleteFromArray, pushOrReplace } from 'endoh-utils'
 import { myNotifications } from '../../../utils/mantine/myNotifications'
 import { urls } from '../../../utils/urls/urls'
 import { useAxios } from '../../../utils/useAxios'
 import useAuthStore from '../../zustand/useAuthStore'
 import { FavoriteItemDto } from './types/FavoriteItemDto'
+import { useSetQueryDataSafely } from '../useSetQueryDataSafely'
 
 const useToggleFavoriteItemMutation = () => {
   const axios = useAxios()
-  const queryClient = useQueryClient()
+  const setQueryDataSafely = useSetQueryDataSafely()
   const { authUser } = useAuthStore()
   return useMutation(
     (itemId: string) => {
@@ -17,10 +18,10 @@ const useToggleFavoriteItemMutation = () => {
         .then((res) => res.data)
     },
     {
-      onSuccess: (result, itemId) => {
+      onSuccess: async (result, itemId) => {
         const queryKey = [urls.api.favoriteItems(String(authUser?.id))]
         if (result === 'deleted') {
-          queryClient.setQueryData<FavoriteItemDto[]>(queryKey, (curr) =>
+          await setQueryDataSafely<FavoriteItemDto[]>(queryKey, (curr) =>
             deleteFromArray(curr, (f) => f.syncroItemId === itemId)
           )
 
@@ -28,7 +29,7 @@ const useToggleFavoriteItemMutation = () => {
           return
         }
 
-        queryClient.setQueryData<FavoriteItemDto[]>(queryKey, (curr) =>
+        await setQueryDataSafely<FavoriteItemDto[]>(queryKey, (curr) =>
           pushOrReplace(curr, result, 'id')
         )
 

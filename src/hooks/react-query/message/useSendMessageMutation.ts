@@ -5,9 +5,11 @@ import useAuthStore from '../../zustand/useAuthStore'
 import { useUserInfoQuery } from '../user/useUserInfoQuery'
 import { MessageDto, buildMessageDto } from './types/MessageDto'
 import { MessageRoomDto } from './types/MessageRoomDto'
+import { useSetQueryDataSafely } from '../useSetQueryDataSafely'
 
 const useSendMessageMutation = () => {
   const queryClient = useQueryClient()
+  const setQueryDataSafely = useSetQueryDataSafely()
 
   const { authUser } = useAuthStore()
   const { data: user } = useUserInfoQuery()
@@ -40,7 +42,7 @@ const useSendMessageMutation = () => {
         .then((res) => res.data)
     },
     {
-      onSuccess: (savedMessage, payload) => {
+      onSuccess: async (savedMessage, payload) => {
         // queryClient.setQueryData<MessageDto[]>(
         //   [urls.api.messagesByRoomId(payload.roomId)],
         //   (curr) => {
@@ -60,23 +62,26 @@ const useSendMessageMutation = () => {
           urls.api.messagesByRoomId(payload.roomId),
         ])
 
-        queryClient.setQueryData<MessageRoomDto[]>(
+        await setQueryDataSafely<MessageRoomDto[]>(
           [urls.api.messageRooms],
           (curr) => {
-            if (!curr) {
+            if (!curr) return curr
+
+            const room = curr.find((room) => room.id === payload.roomId)
+            if (!room?.messages) {
               queryClient.invalidateQueries([urls.api.messageRooms])
               return curr
             }
 
-            const messages = curr.find(
-              (room) => room.id === payload.roomId
-            )?.messages
-            if (!messages) {
-              queryClient.invalidateQueries([urls.api.messageRooms])
-              return curr
-            }
-
-            messages[0] = savedMessage
+            // returns a new array, so react-query notices the change
+            return curr.map((room) =>
+              room.id === payload.roomId
+                ? {
+                    ...room,
+                    messages: [savedMessage, ...(room.messages ?? []).slice(1)],
+                  }
+                : room
+            )
           }
         )
       },

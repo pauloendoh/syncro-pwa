@@ -1,11 +1,12 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { urls } from '../../../utils/urls/urls'
 import { useAxios } from '../../../utils/useAxios'
 import { UserSettingsDto } from './types/UserSettingsDto'
+import { useSetQueryDataSafely } from '../useSetQueryDataSafely'
 
 const useUpdateSettingsMutation = () => {
   const axios = useAxios()
-  const qc = useQueryClient()
+  const setQueryDataSafely = useSetQueryDataSafely()
 
   return useMutation(
     (payload: UserSettingsDto) =>
@@ -13,9 +14,9 @@ const useUpdateSettingsMutation = () => {
         .put<UserSettingsDto>(urls.api.settings, payload)
         .then((res) => res.data),
     {
-      onSuccess: (saved) => {
+      onSuccess: async (saved) => {
         // myNotifications.success('Settings saved!')
-        qc.setQueryData<UserSettingsDto>([urls.api.settings], saved)
+        await setQueryDataSafely<UserSettingsDto>([urls.api.settings], saved)
       },
     }
   )

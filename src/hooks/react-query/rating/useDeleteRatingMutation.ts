@@ -1,13 +1,14 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { deleteFromArray } from 'endoh-utils/dist/array'
 import { RatingDto } from '../../../types/domain/rating/RatingDto'
 import { myNotifications } from '../../../utils/mantine/myNotifications'
 import { urls } from '../../../utils/urls/urls'
 import { useAxios } from '../../../utils/useAxios'
 import useAuthStore from '../../zustand/useAuthStore'
+import { useSetQueryDataSafely } from '../useSetQueryDataSafely'
 
 const useDeleteRatingMutation = () => {
-  const queryClient = useQueryClient()
+  const setQueryDataSafely = useSetQueryDataSafely()
   const { getAuthUserId } = useAuthStore()
 
   const axios = useAxios()
@@ -15,12 +16,12 @@ const useDeleteRatingMutation = () => {
     (entry: RatingDto) =>
       axios.delete(urls.api.myRatingId(entry.id)).then((res) => res.data),
     {
-      onSuccess: (_, prevEntry) => {
-        queryClient.setQueryData<RatingDto[]>([urls.api.myRatings], (curr) => {
+      onSuccess: async (_, prevEntry) => {
+        await setQueryDataSafely<RatingDto[]>([urls.api.myRatings], (curr) => {
           return deleteFromArray(curr, (i) => i.id === prevEntry.id)
         })
 
-        queryClient.setQueryData<RatingDto[]>(
+        await setQueryDataSafely<RatingDto[]>(
           [urls.api.plannedItemsV2(getAuthUserId(), prevEntry.status)],
           (curr) => {
             return deleteFromArray(curr, (i) => i.id === prevEntry.id)
